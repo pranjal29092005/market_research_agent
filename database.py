@@ -65,6 +65,13 @@ def get_run(run_id: str) -> dict | None:
     return data
 
 
+def delete_run(run_id: str) -> bool:
+    """Delete one stored run and report whether it existed."""
+    with connect() as conn:
+        cursor = conn.execute("DELETE FROM runs WHERE run_id = ?", (run_id,))
+    return cursor.rowcount > 0
+
+
 def list_runs(limit: int = 50) -> list[dict]:
     with connect() as conn:
         rows = conn.execute("SELECT run_id, original_request, status, created_at, updated_at FROM runs ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()

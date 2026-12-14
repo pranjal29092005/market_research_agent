@@ -62,3 +62,7 @@ def test_api_clarification_and_plan_approval_flow(monkeypatch, tmp_path):
         assert completed.json()["status"] == "completed"
         assert client.get(f"/api/runs/{run['run_id']}").status_code == 200
         assert client.get("/api/runs").json()[0]["run_id"] == run["run_id"]
+        deleted = client.delete(f"/api/runs/{run['run_id']}")
+        assert deleted.status_code == 204
+        assert client.get(f"/api/runs/{run['run_id']}").status_code == 404
+        assert client.get("/api/runs").json() == []

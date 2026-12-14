@@ -57,6 +57,15 @@ Set `GROQ_API_KEY`, `GROQ_MODEL`, `ADZUNA_APP_ID`, and `ADZUNA_APP_KEY` in `.env
 
 ## Run the application
 
+On Windows, use the included launchers after completing setup:
+
+```bat
+start.bat
+stop.bat
+```
+
+The launcher keeps service processes hidden, writes logs under `logs/`, and tracks only the processes it starts under the ignored `.runtime/` directory. It checks for the local Python environment, `.env`, and Node dependencies before launching. The URLs are `http://127.0.0.1:8000` for the API and `http://127.0.0.1:5173` for the dashboard.
+
 Start the API:
 
 ```powershell
@@ -83,6 +92,7 @@ The app asks for approval of its proposed search plan before making searches. Th
 
 - `POST /api/runs` — start a run with `{"request":"Data Analyst jobs in Bangalore, India","target_postings":100}`. The target defaults to 100 and supports up to 500 records, analyzed sequentially in small batches.
 - `GET /api/runs` — list recent run summaries.
+- `DELETE /api/runs/{run_id}` — delete a saved scan and its checkpoint.
 - `GET /api/runs/{run_id}` — inspect current status, pause details, or report.
 - `POST /api/runs/{run_id}/clarification` — resume with `{"answers":{"question":"answer"}}`.
 - `POST /api/runs/{run_id}/plan` — resume plan approval with `{"approved":true,"edits":{}}`.
@@ -108,6 +118,7 @@ Tests use local data and do not call paid or external APIs. After configuring cr
 - Adzuna coverage, pagination, rate limits, salary disclosures, and description completeness limit the claims the report can make. Counts are retrieved sample counts, not all vacancies in the labor market.
 - The configured Groq limit guard runs batches sequentially, estimates token use below 7,200 tokens/minute and 190,000 tokens/day, and stops at 28 requests/minute and 950 requests/day to leave room under the supplied free-tier limits. Estimated usage is persisted in SQLite; long analyses may wait for the rolling-minute budget to reset.
 - Adzuna does not always provide a reliable salary period or currency. The app excludes values it cannot verify instead of converting or pooling them.
+- When verified pay is unavailable for Bangalore Data Analyst searches, the report may show a separate ₹6–8 LPA indicative planning benchmark. It is external directional guidance and is never counted as Adzuna salary disclosure.
 - The default API runs a single local user. Add authentication, deployment hardening, API-level throttling, data-retention controls, and monitoring before public deployment.
 - The database retains run and report history locally. Job descriptions are retained in graph checkpoints for evidence and may contain source text; configure retention appropriately before sharing a deployment.
 - Future work: preference memory, permitted additional job sources, relevance-ranking evaluation, and a deployment-ready security review.

@@ -1,11 +1,15 @@
 .env
 .venv/
+.runtime/
+logs/
 __pycache__/
 .pytest_cache/
 pytest-cache-files-*/
 *.py[cod]
 *.db
 *.sqlite3
+*.db-shm
+*.db-wal
 node_modules/
 dist/
 frontend/.vite/

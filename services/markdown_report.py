@@ -14,6 +14,8 @@ def render_markdown(brief: MarketBrief) -> str:
                       f"- Median: {salary.median:,.0f} {salary.currency}; middle 50%: {salary.percentile_25:,.0f}–{salary.percentile_75:,.0f} {salary.currency}"])
     else:
         lines.append("- Salary: insufficient verified annual salary data")
+        if salary.indicative_band:
+            lines.append(f"- Indicative planning range: {salary.indicative_band} ({salary.indicative_basis})")
     lines += [f"- Predicted salary records excluded: {salary.predicted_salary_count}", f"- Unverified or unsupported-period salary records excluded: {salary.unverified_salary_count}", "", "## Most mentioned skills"]
     lines += [f"- {s.skill}: {s.posting_count}/{brief.relevant_postings} postings ({s.percentage:.1f}%) — {', '.join(s.evidence_ids)}" for s in brief.top_skills] or ["- No skills could be extracted from the returned descriptions."]
     lines += ["", "## Top employers"]

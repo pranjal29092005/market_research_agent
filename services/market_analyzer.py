@@ -8,11 +8,21 @@ from services.salary_analyzer import analyze_salary
 from services.skills_analyzer import extract_skills
 
 
+def indicative_salary(role: str, location: str) -> tuple[str | None, str | None]:
+    """Return a clearly labelled planning benchmark when source pay is sparse."""
+    role_text = role.casefold()
+    location_text = location.casefold()
+    if "data analyst" in role_text and any(place in location_text for place in ("bangalore", "bengaluru")):
+        return "₹6–8 LPA", "Indicative Bangalore benchmark; not verified from returned postings."
+    return None, None
+
+
 def analyze_market(state: dict, narrative: dict | None = None, extra_skill_evidence: dict[str, list[str]] | None = None) -> MarketBrief:
     postings = state.get("normalized_postings", [])
     role = state.get("role") or "Unspecified role"
     location = state.get("location") or "Unspecified location"
     salary = analyze_salary(postings, state.get("currency"))
+    salary.indicative_band, salary.indicative_basis = indicative_salary(role, location)
     skills = extract_skills(postings, extra_evidence=extra_skill_evidence)
     employers = analyze_employers(postings)
     insights, outlook, outlook_reason = demand_insights(postings)

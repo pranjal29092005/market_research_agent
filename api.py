@@ -8,7 +8,7 @@ import uuid
 from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from langgraph.types import Command
 
@@ -46,7 +46,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="Talent Market Scout API", version="1.0.0", lifespan=lifespan)
 origins = [item.strip() for item in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if item.strip()]
-app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=False, allow_methods=["GET", "POST", "DELETE"], allow_headers=["*"])
 
 
 def _snapshot(run_id: str) -> dict:
@@ -101,6 +101,21 @@ def start_run(payload: HiringRequest):
     except Exception as exc:
         database.save_run(run_id, payload.request, "failed", {"errors": [str(exc)]})
         raise HTTPException(status_code=502, detail=f"Run failed: {exc}") from exc
+
+
+@app.delete("/api/runs/{run_id}", status_code=204)
+def delete_run(run_id: str):
+    if not database.get_run(run_id):
+        raise HTTPException(status_code=404, detail="Run not found.")
+    try:
+        checkpointer = getattr(get_graph(), "checkpointer", None)
+        delete_thread = getattr(checkpointer, "delete_thread", None)
+        if callable(delete_thread):
+            delete_thread(run_id)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Could not delete run checkpoint: {exc}") from exc
+    database.delete_run(run_id)
+    return Response(status_code=204)
 
 
 @app.get("/api/runs/{run_id}")

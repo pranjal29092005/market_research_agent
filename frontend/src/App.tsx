@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Activity, ArrowRight, BriefcaseBusiness, ChartNoAxesCombined, Clock3, FileText, Search, Sparkles } from "lucide-react";
+import { Activity, ArrowRight, BriefcaseBusiness, ChartNoAxesCombined, Clock3, FileText, Search, Sparkles, Trash2 } from "lucide-react";
 
 type Run = { run_id: string; status: string; original_request?: string; created_at?: string };
 type Interrupt = { kind: string; questions?: string[]; round?: number; plan?: Record<string, unknown> } | null;
@@ -8,6 +8,7 @@ const API = "";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API}${path}`, { ...init, headers: { "Content-Type": "application/json", ...init?.headers } });
+  if (response.status === 204) return undefined as T;
   const body = await response.json();
   if (!response.ok) throw new Error(body.detail || `Request failed (${response.status})`);
   return body as T;
@@ -54,6 +55,16 @@ export default function App() {
     finally { setBusy(false); }
   }
 
+  async function deleteRun(runId: string) {
+    if (!window.confirm("Delete this recent scan and its saved report?")) return;
+    setError("");
+    try {
+      await request<void>(`/api/runs/${runId}`, { method: "DELETE" });
+      if (session?.run_id === runId) setSession(null);
+      await refreshHistory();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to delete this scan."); }
+  }
+
   const brief = session?.brief;
   return <div className="app-shell">
     <aside className="sidebar">
@@ -63,7 +74,7 @@ export default function App() {
       <button className="nav-item" onClick={() => { setSession(null); setQuery(""); }}><Search size={18} /> New market scan</button>
       <div className="sidebar-rule" />
       <div className="history-heading"><span>RECENT SCANS</span><span className="history-count">{history.length}</span></div>
-      <div className="history-list">{history.map((item) => <button key={item.run_id} className={`history-item ${session?.run_id === item.run_id ? "selected" : ""}`} onClick={() => void openRun(item.run_id)}><span className="history-dot" /><span className="history-copy"><strong>{item.original_request || item.run_id.slice(0, 8)}</strong><small>{item.status.replace(/_/g, " ")}</small></span></button>)}</div>
+      <div className="history-list">{history.map((item) => <div className={`history-item-row ${session?.run_id === item.run_id ? "selected" : ""}`} key={item.run_id}><button className="history-item" onClick={() => void openRun(item.run_id)}><span className="history-dot" /><span className="history-copy"><strong>{item.original_request || item.run_id.slice(0, 8)}</strong><small>{item.status.replace(/_/g, " ")}</small></span></button><button className="history-delete" aria-label={`Delete ${item.original_request || "scan"}`} title="Delete scan" onClick={() => void deleteRun(item.run_id)}><Trash2 size={14} /></button></div>)}</div>
       <div className="sidebar-bottom"><div className="status-indicator" /><div><strong>Scout engine</strong><small>Ready for a new brief</small></div></div>
     </aside>
 
@@ -102,7 +113,7 @@ export default function App() {
             <div className="section-title"><h3>Evidence and findings</h3><span>Traceable to source postings</span></div>
             <div className="insight-list">{brief.insights.map((insight: any, index: number) => <article className="insight-card" key={index}><div><span className={`confidence ${insight.confidence.toLowerCase()}`}>{insight.confidence} confidence</span><p>{insight.finding}</p><small>{insight.explanation}</small></div><span className="evidence-count">{insight.evidence_count} ads</span></article>)}</div>
           </div>
-          <aside className="report-side"><div className="side-card salary-card"><div className="side-card-heading"><span className="side-icon pink"><ChartNoAxesCombined size={17} /></span><h3>Compensation</h3></div>{brief.salary.median == null ? <p className="empty-value">Not enough verified annual pay data.</p> : <><div className="salary-median"><span>MEDIAN</span><strong>{Math.round(brief.salary.median).toLocaleString()} <small>{brief.salary.currency}</small></strong></div><div className="salary-range"><span>LOW</span><strong>{Math.round(brief.salary.minimum).toLocaleString()}</strong><div className="range-line"><i /></div><span>HIGH</span><strong>{Math.round(brief.salary.maximum).toLocaleString()}</strong></div></>}<div className="salary-footnote">Predicted excluded: {brief.salary.predicted_salary_count} · Unverified excluded: {brief.salary.unverified_salary_count}</div></div>
+          <aside className="report-side"><div className="side-card salary-card"><div className="side-card-heading"><span className="side-icon pink"><ChartNoAxesCombined size={17} /></span><h3>Compensation</h3></div>{brief.salary.median == null ? <><p className="empty-value">Not enough verified annual pay data.</p>{brief.salary.indicative_band && <div className="indicative-salary"><span>INDICATIVE PLANNING RANGE</span><strong>{brief.salary.indicative_band}</strong><small>{brief.salary.indicative_basis}</small></div>}</> : <><div className="salary-median"><span>MEDIAN</span><strong>{Math.round(brief.salary.median).toLocaleString()} <small>{brief.salary.currency}</small></strong></div><div className="salary-range"><span>LOW</span><strong>{Math.round(brief.salary.minimum).toLocaleString()}</strong><div className="range-line"><i /></div><span>HIGH</span><strong>{Math.round(brief.salary.maximum).toLocaleString()}</strong></div></>}<div className="salary-footnote">Predicted excluded: {brief.salary.predicted_salary_count} · Unverified excluded: {brief.salary.unverified_salary_count}</div></div>
             <div className="side-card"><div className="side-card-heading"><span className="side-icon"><BriefcaseBusiness size={17} /></span><h3>Top employers</h3></div>{brief.top_employers.map((employer: any) => <div className="employer-row" key={employer.company}><span>{employer.company}</span><b>{employer.posting_count} · {employer.percentage}%</b></div>)}{brief.top_employers.length === 0 && <p className="empty-value">Employer names unavailable.</p>}</div>
             <div className="side-card recommendation-card"><div className="side-card-heading"><span className="side-icon pink"><Sparkles size={17} /></span><h3>Recommended focus</h3></div><strong>{brief.recommendations.suggested_job_title}</strong><p>{brief.recommendations.salary_band}</p><div className="tag-list">{brief.recommendations.top_skills.map((skill: string) => <span key={skill}>{skill}</span>)}</div></div>
             <div className="side-card notes-card"><div className="side-card-heading"><span className="side-icon"><FileText size={17} /></span><h3>Limitations</h3></div>{brief.limitations.map((item: string) => <p key={item}>• {item}</p>)}</div>

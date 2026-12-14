@@ -43,6 +43,8 @@ class SalaryAnalysis(BaseModel):
     predicted_salary_count: int = 0
     unverified_salary_count: int = 0
     verified_salary_count: int = 0
+    indicative_band: str | None = None
+    indicative_basis: str | None = None
 
 
 class SkillInsight(BaseModel):

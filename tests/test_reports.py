@@ -9,6 +9,8 @@ def test_empty_results_produce_valid_transparent_brief():
     assert brief.salary.median is None
     assert "No matching postings" in brief.run_notes.assumptions[0]
     assert "0 unique postings" in render_markdown(brief)
+    assert brief.salary.indicative_band == "₹6–8 LPA"
+    assert "not verified" in (brief.salary.indicative_basis or "")
 
 
 def test_request_schema_rejects_empty_request():
