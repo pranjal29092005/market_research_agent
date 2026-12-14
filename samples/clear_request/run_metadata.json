@@ -1,0 +1,31 @@
+{
+  "run_id": "8be151a6-8311-4c62-b1b9-576c02d57140",
+  "thread_id": "8be151a6-8311-4c62-b1b9-576c02d57140",
+  "generated_at": "2026-12-14T15:24:12.779292+00:00",
+  "status": "completed",
+  "source": "Adzuna API",
+  "source_postings_returned": 100,
+  "unique_postings_analysed": 92,
+  "search_attempts": 1,
+  "models": {
+    "main": "openai/gpt-oss-120b",
+    "batch": "openai/gpt-oss-20b"
+  },
+  "search_plan": {
+    "role": "Data Analyst",
+    "location": "Bangalore, India",
+    "title_variants": [
+      "Data Analyst",
+      "Data Analyst - Bangalore",
+      "Data Analyst (Entry Level)"
+    ],
+    "country": "in",
+    "pages": 5,
+    "target_postings": 100,
+    "date_range_days": 90
+  },
+  "warnings": [
+    "Small-model skill extraction failed for postings 51-75; dictionary-based skills were retained (BadRequestError)."
+  ],
+  "answers_source": null
+}

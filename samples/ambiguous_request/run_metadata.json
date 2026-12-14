@@ -1,0 +1,31 @@
+{
+  "run_id": "6fb04325-5c08-4243-b634-a5903800d605",
+  "thread_id": "6fb04325-5c08-4243-b634-a5903800d605",
+  "generated_at": "2026-12-14T15:28:13.872405+00:00",
+  "status": "completed",
+  "source": "Adzuna API",
+  "source_postings_returned": 100,
+  "unique_postings_analysed": 96,
+  "search_attempts": 1,
+  "models": {
+    "main": "openai/gpt-oss-120b",
+    "batch": "openai/gpt-oss-20b"
+  },
+  "search_plan": {
+    "role": "Software Engineer",
+    "location": "Austin, Texas",
+    "title_variants": [
+      "Software Engineer",
+      "Software Developer",
+      "Backend Engineer"
+    ],
+    "country": "us",
+    "pages": 5,
+    "target_postings": 100,
+    "date_range_days": 90
+  },
+  "warnings": [
+    "Small-model skill extraction failed for postings 76-96; dictionary-based skills were retained (BadRequestError)."
+  ],
+  "answers_source": "Assessment example answers supplied for the ambiguous demo."
+}
