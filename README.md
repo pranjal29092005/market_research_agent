@@ -2,7 +2,6 @@
 
 Talent Market Scout is a human-in-the-loop market research agent for recruiting teams. Give it a hiring role and location; it checks that the request is specific, asks clarifying questions when needed, gathers live Adzuna postings, and creates an evidence-backed market brief.
 
-> **Assessment submission status:** Both included sample reports were generated from real Adzuna results on 2026-12-14. The ambiguous sample uses the assessment's example answers and labels them as such. The app uses a single-user local setup and is not hardened for public deployment.
 
 ## What it does
 
